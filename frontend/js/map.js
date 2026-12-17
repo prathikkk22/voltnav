@@ -339,13 +339,9 @@ function renderMarkers(stations) {
     const availColor = isAvail ? '#10b981' : '#f59e0b';
 
     // Helper to get image
-    let imgSrc = 'images/hero-3d-plaza.jpg';
+    let imgSrc = 'images/companies/public-jiobp.jpg';
     if (typeof getStationImage === 'function') {
       imgSrc = getStationImage(stn);
-    } else {
-      const p = stn.power_kw || 30;
-      if (p >= 50) imgSrc = 'images/hero-3d-station.jpg';
-      else if (stn.charger_type && stn.charger_type.includes('Dual')) imgSrc = 'images/hero-3d-kiosk.jpg';
     }
 
     // Google Maps InfoWindow Design
@@ -397,7 +393,7 @@ function displayStationPreview(stn) {
   if (!panel) return;
 
   const isAvail = stn.available_slots > 0;
-  let imgSrc = 'images/hero-3d-plaza.jpg';
+  let imgSrc = 'images/companies/public-jiobp.jpg';
   if (typeof getStationImage === 'function') {
     imgSrc = getStationImage(stn);
   }

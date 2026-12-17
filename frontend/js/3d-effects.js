@@ -356,34 +356,17 @@ function initHeroMediaShowcase() {
   });
 }
 
-// 4. 3D Card Tilt Physics
+// 4. Card Tilt Physics Disabled (Static clean layout on hover)
 function applyCardTilt(element) {
-  if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  element.addEventListener('mousemove', (e) => {
-    const rect = element.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    
-    const rotateX = ((y - centerY) / centerY) * -9; // Max 9 deg
-    const rotateY = ((x - centerX) / centerX) * 9;
-
-    element.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
-  });
-
-  element.addEventListener('mouseleave', () => {
-    element.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
-  });
+  if (!element) return;
+  element.style.transform = '';
 }
 
-// 5. Attach 3D Tilt to all current and future cards
+// 5. Reset any tilt transforms on cards
 function refresh3DTiltCards() {
-  document.querySelectorAll('[data-tilt]').forEach(applyCardTilt);
-  const heroCard = document.getElementById('hero-tilt-card');
-  if (heroCard) applyCardTilt(heroCard);
+  document.querySelectorAll('[data-tilt], .station-card, .stat-card, .pipeline-step-card, #hero-tilt-card').forEach((el) => {
+    el.style.transform = '';
+  });
 }
 
 // 6. Smooth Number Counter Animation

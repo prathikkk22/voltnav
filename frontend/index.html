@@ -3,332 +3,235 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VoltNav - EV Charging Station Tracker & Slot Availability</title>
-  <meta name="description" content="Intelligent EV Charging Station Tracker with real-time slot availability, interactive visualizations, and smart filtering across 1,100+ stations in India.">
-  
-  <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300ff87'><path d='M11 20V13H7L13 4V11H17L11 20Z'/></svg>">
-  
-  <!-- Fonts -->
+  <title>VoltNav India | EV Charging Station Tracker & Live Slot Availability</title>
+  <meta name="description" content="Explore 1,194+ verified Indian EV charging stations with real-time slot availability, Google Maps routing, power specs, and operator networks.">
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  
-  <!-- Leaflet CSS for Map -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet Interactive Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- Custom Modern Styles -->
+
+  <!-- Custom Styles -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="light-theme">
-  <!-- Dynamic Particle Canvas Background -->
-  <canvas id="ambient-canvas"></canvas>
-
-  <!-- Navbar -->
+<body>
+  <!-- Clean Top Navigation Bar (WheelScout India Style) -->
   <header class="navbar-wrapper">
-    <nav class="navbar glass-panel">
-      <div class="nav-brand">
-        <div class="logo-icon-3d">
-          <div class="bolt-glow"></div>
+    <nav class="navbar">
+      <a href="#dashboard" class="nav-brand">
+        <div class="logo-badge-orange">
           <i data-lucide="zap"></i>
         </div>
         <div class="brand-text">
-          <span class="brand-title">VOLT<span class="text-gradient">NAV</span></span>
-          <span class="brand-badge">EV TRACKER</span>
+          <span class="brand-title">VoltNav India</span>
+          <span class="brand-subtitle"><i data-lucide="map-pin"></i> Indian EV Charging Information Platform</span>
         </div>
-      </div>
+      </a>
 
-      <div class="nav-links">
-        <a href="#dashboard" class="nav-link active" data-nav="dashboard">
-          <i data-lucide="layout-dashboard"></i>
-          <span>Dashboard</span>
-        </a>
-        <a href="#stations" class="nav-link" data-nav="stations">
-          <i data-lucide="search"></i>
-          <span>Find Stations</span>
-        </a>
-        <a href="#map-view" class="nav-link" data-nav="map-view">
-          <i data-lucide="map-pin"></i>
-          <span>Google Map</span>
-        </a>
-        <a href="#availability" class="nav-link" data-nav="availability">
-          <i data-lucide="activity"></i>
-          <span>Slot Matrix</span>
-        </a>
-        <a href="#about" class="nav-link" data-nav="about">
-          <i data-lucide="database"></i>
-          <span>Dataset & API</span>
-        </a>
+      <div class="nav-links" id="nav-links">
+        <a href="#dashboard" class="nav-link active" data-nav="dashboard">Home</a>
+        <a href="#stations" class="nav-link" data-nav="stations">Stations</a>
+        <a href="#map-view" class="nav-link" data-nav="map-view">Google Map</a>
+        <a href="#availability" class="nav-link" data-nav="availability">Slot Inspector</a>
+        <a href="#about" class="nav-link" data-nav="about">Dataset</a>
       </div>
 
       <div class="nav-actions">
-        <button id="geo-btn" class="btn btn-glass" title="Detect your location for nearby stations">
+        <button class="btn btn-orange btn-sm" id="geo-btn" title="Find nearest stations via GPS">
           <i data-lucide="locate-fixed"></i>
-          <span class="btn-text">Near Me</span>
+          <span>Near Me (GPS)</span>
         </button>
-        <div class="live-pill" title="Live Slot Simulator Engine Connected">
-          <span class="pulsing-dot"></span>
-          <span class="pill-text">LIVE SYNC</span>
-        </div>
+        <a href="#stations" class="btn btn-green btn-sm">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Station Finder</span>
+        </a>
+        <a href="#availability" class="btn btn-green btn-sm">
+          <i data-lucide="activity"></i>
+          <span>Live Sync</span>
+        </a>
+        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu">
+          <i data-lucide="menu"></i>
+        </button>
       </div>
-
-      <!-- Mobile menu toggle -->
-      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation">
-        <i data-lucide="menu"></i>
-      </button>
     </nav>
   </header>
 
-  <!-- Main Container -->
   <main class="main-content">
-    
-    <!-- Hero Section with Interactive Animation -->
-    <section id="dashboard" class="hero-section">
-      <div class="hero-grid">
-        <div class="hero-content">
-          <div class="hero-pill glass-card">
-            <i data-lucide="shield-check" class="text-emerald"></i>
-            <span>Verified Kaggle Dataset &bull; 1,194 Active Hubs Across India</span>
+
+    <!-- Section 1: Royal Blue Hero Banner Card + Pastel Network Directory -->
+    <section id="dashboard" class="dashboard-section">
+
+      <!-- Royal Blue Featured Hero Card -->
+      <div class="hero-blue-banner">
+        <div class="hero-banner-left">
+          <div class="hero-badges-row">
+            <span class="hero-pill-blue"><i data-lucide="zap"></i> EV Charging Network</span>
+            <span class="hero-pill-subtle"><i data-lucide="database"></i> 2026 Verified Kaggle Data</span>
           </div>
 
-          <h1 class="hero-title">
-            Smart EV Charging <br>
-            <span class="text-gradient">Tracker & Slot Availability</span>
-          </h1>
+          <h1 class="hero-banner-title">VoltNav EV India</h1>
+          <p class="hero-banner-subtitle">1,194 Verified Stations &bull; Real-Time Slot Availability &amp; Google Maps Routing</p>
 
-          <p class="hero-description">
-            Locate high-speed DC fast chargers, check live slot occupancy, compare power ratings, 
-            and navigate directly to 1,194 charging stations powered by verified dataset telemetry.
-          </p>
-
-          <div class="hero-search glass-panel">
-            <i data-lucide="search" class="search-icon"></i>
-            <input type="text" id="hero-quick-search" placeholder="Search by city (e.g. Bengaluru, Gurugram, Pune, Mumbai)..." autocomplete="off">
-            <button class="btn btn-primary" id="hero-search-btn">
-              <span>Find Stations</span>
-              <i data-lucide="arrow-right"></i>
-            </button>
-            <a href="#map-view" class="btn btn-glass" id="hero-map-jump-btn" title="Open Interactive Google Map">
-              <i data-lucide="map-pin" class="text-emerald"></i>
-              <span>Google Map</span>
+          <div class="hero-action-buttons">
+            <a href="#stations" class="btn btn-orange">
+              <i data-lucide="search"></i>
+              <span>Browse All Stations</span>
             </a>
+            <a href="#map-view" class="btn btn-royal">
+              <i data-lucide="map"></i>
+              <span>Go to Map</span>
+            </a>
+            <button class="btn btn-green" id="demo-modal-btn">
+              <i data-lucide="calendar-check"></i>
+              <span>Inspect Featured Hub</span>
+            </button>
           </div>
 
-          <div class="quick-tags">
-            <span class="tag-label">Popular Cities:</span>
-            <button class="quick-chip" data-city="Bengaluru">Bengaluru</button>
-            <button class="quick-chip" data-city="Gurugram">Gurugram</button>
+          <!-- Hero Search Bar inside Blue Banner -->
+          <div class="hero-inline-search">
+            <i data-lucide="search" class="hero-search-icon"></i>
+            <input type="text" id="hero-quick-search" placeholder="Search city, operator (Tata, Ather, IOCL), or landmark..." autocomplete="off">
+            <button id="hero-search-btn" class="btn btn-royal btn-sm">Find</button>
+          </div>
+
+          <div class="hero-quick-cities">
+            <span class="quick-label">Top Cities:</span>
             <button class="quick-chip" data-city="New Delhi">New Delhi</button>
-            <button class="quick-chip" data-city="Pune">Pune</button>
+            <button class="quick-chip" data-city="Bengaluru">Bengaluru</button>
             <button class="quick-chip" data-city="Mumbai">Mumbai</button>
+            <button class="quick-chip" data-city="Pune">Pune</button>
             <button class="quick-chip" data-city="Chennai">Chennai</button>
+          </div>
+
+          <!-- 4 Translucent Blue Metric Tiles -->
+          <div class="hero-metrics-grid">
+            <div class="hero-metric-tile">
+              <div class="metric-tile-label"><i data-lucide="map-pinned" class="text-mint"></i> Verified Stations</div>
+              <div class="metric-tile-value" id="stat-total-stations">1,194</div>
+            </div>
+            <div class="hero-metric-tile">
+              <div class="metric-tile-label"><i data-lucide="check-circle-2" class="text-gold"></i> Free Slots Now</div>
+              <div class="metric-tile-value" id="stat-available-slots">2,499</div>
+            </div>
+            <div class="hero-metric-tile">
+              <div class="metric-tile-label"><i data-lucide="zap" class="text-coral"></i> Total Charging Ports</div>
+              <div class="metric-tile-value" id="stat-total-slots">4,166</div>
+            </div>
+            <div class="hero-metric-tile">
+              <div class="metric-tile-label"><i data-lucide="gauge" class="text-sky"></i> Network Load</div>
+              <div class="metric-tile-value" id="stat-utilization">34.3%</div>
+            </div>
           </div>
         </div>
 
-        <!-- Interactive Floating Dashboard Widget -->
-        <div class="hero-3d-visual">
-          <div class="charger-3d-card glass-panel" id="hero-tilt-card">
-            <div class="card-glow-layer"></div>
-            
-            <!-- Viewport Controls & Image Switcher -->
-            <div class="hero-3d-banner-container">
-              <div class="hero-3d-media-view" id="hero-media-view">
-                <img id="hero-featured-img" src="images/hero-3d-station.jpg" alt="EV Superstation" class="hero-featured-image">
-                <canvas id="threejs-hero-canvas" class="threejs-canvas" style="display:none;"></canvas>
-                <div class="hero-media-overlay">
-                  <div class="media-badge">
-                    <span class="pulse-dot"></span>
-                    <span id="hero-media-caption">Superstation Hub</span>
-                  </div>
-                  <div class="media-mode-toggle">
-                    <button class="mode-btn active" id="btn-show-photo" title="Photo View">
-                      <i data-lucide="image"></i> Photo
-                    </button>
-                    <button class="mode-btn" id="btn-show-3d" title="Interactive Model">
-                      <i data-lucide="box"></i> Model
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Photo Thumbnails Strip -->
-              <div class="hero-thumb-strip">
-                <div class="thumb-item active" data-img="images/hero-3d-station.jpg" data-caption="Superstation Hub" title="Solar Canopy Superstation">
-                  <img src="images/hero-3d-station.jpg" alt="Superstation">
-                </div>
-                <div class="thumb-item" data-img="images/hero-3d-kiosk.jpg" data-caption="Ultra-Fast 100kW Kiosk" title="Fast Charging Kiosk">
-                  <img src="images/hero-3d-kiosk.jpg" alt="Fast Kiosk">
-                </div>
-                <div class="thumb-item" data-img="images/hero-3d-plaza.jpg" data-caption="Highway Charging Plaza" title="Charging Plaza">
-                  <img src="images/hero-3d-plaza.jpg" alt="Charging Plaza">
-                </div>
-                <div class="thumb-item" data-img="images/hero-3d-scooter.jpg" data-caption="Smart 2-Wheeler Pod" title="Urban Scooter Pod">
-                  <img src="images/hero-3d-scooter.jpg" alt="Urban Pod">
-                </div>
-                <div class="thumb-item" data-img="images/hero-3d-mall.jpg" data-caption="Underground Green Zone" title="Mall EV Hub">
-                  <img src="images/hero-3d-mall.jpg" alt="Mall EV Hub">
-                </div>
-              </div>
+        <!-- Crisp White Framed Photo Showcase on Right -->
+        <div class="hero-banner-right">
+          <div class="hero-white-photo-card">
+            <div class="hero-photo-stage">
+              <img id="hero-featured-img" src="images/companies/tata-power.jpg" alt="Tata Power EZ Charge Hub" class="hero-featured-image">
+              <span class="hero-photo-caption-pill" id="hero-media-caption">Tata Power EZ Charge Hub</span>
             </div>
-
-            <div class="charger-card-header">
-              <div class="station-avatar">
-                <i data-lucide="battery-charging"></i>
+            <div class="hero-thumb-strip">
+              <div class="thumb-item active" data-img="images/companies/tata-power.jpg" data-caption="Tata Power EZ Charge Hub" title="Tata Power EZ Charge">
+                <img src="images/companies/tata-power.jpg" alt="Tata Power">
               </div>
-              <div class="station-meta">
-                <div class="station-badge">FAST DC HUB</div>
-                <h3>Statiq &bull; CyberHub Superstation</h3>
-                <p>Gurugram, Haryana &bull; 60 kW CCS-2</p>
+              <div class="thumb-item" data-img="images/companies/statiq-canopy.jpg" data-caption="Statiq Fast Canopy Hub" title="Statiq EV Network">
+                <img src="images/companies/statiq-canopy.jpg" alt="Statiq">
               </div>
-              <span class="status-badge available">
-                <span class="dot"></span> Available
-              </span>
-            </div>
-
-            <!-- Holographic Power Gauge -->
-            <div class="power-gauge-wrapper">
-              <div class="circular-progress" data-percent="75">
-                <svg viewBox="0 0 100 100">
-                  <circle class="bg-circle" cx="50" cy="50" r="42"></circle>
-                  <circle class="progress-circle" cx="50" cy="50" r="42" style="stroke-dashoffset: 65.9;"></circle>
-                </svg>
-                <div class="gauge-center">
-                  <span class="gauge-val">60</span>
-                  <span class="gauge-unit">kW DC</span>
-                </div>
+              <div class="thumb-item" data-img="images/companies/iocl-green.jpg" data-caption="IndianOil e-Charge Forecourt" title="IOCL Green e-Charge">
+                <img src="images/companies/iocl-green.jpg" alt="IOCL Green">
               </div>
-
-              <div class="gauge-details">
-                <div class="stat-mini">
-                  <span class="label">Voltage Range</span>
-                  <span class="val text-cyan">400V - 800V DC</span>
-                </div>
-                <div class="stat-mini">
-                  <span class="label">Tariff Estimate</span>
-                  <span class="val text-emerald">₹18 - ₹22 / kWh</span>
-                </div>
-                <div class="stat-mini">
-                  <span class="label">Operating Hours</span>
-                  <span class="val">24/7 Always Open</span>
-                </div>
+              <div class="thumb-item" data-img="images/companies/ather-grid.jpg" data-caption="Ather Grid Fast Charger" title="Ather Grid">
+                <img src="images/companies/ather-grid.jpg" alt="Ather Grid">
               </div>
-            </div>
-
-            <!-- Mini Slot Visualizer -->
-            <div class="mini-slots-card">
-              <div class="mini-slots-header">
-                <span>Real-Time Slot Matrix</span>
-                <span class="text-emerald text-sm">3 / 4 Slots Free</span>
+              <div class="thumb-item" data-img="images/companies/hpcl-energy.jpg" data-caption="HPCL eCharge Station" title="HPCL Energy">
+                <img src="images/companies/hpcl-energy.jpg" alt="HPCL Energy">
               </div>
-              <div class="slots-pill-group">
-                <div class="slot-pill-mini available" title="Slot 1: Available (CCS-2)">
-                  <span class="pulse-ring"></span>
-                  <i data-lucide="check"></i>
-                  <span>Slot 1</span>
-                </div>
-                <div class="slot-pill-mini available" title="Slot 2: Available (CCS-2)">
-                  <span class="pulse-ring"></span>
-                  <i data-lucide="check"></i>
-                  <span>Slot 2</span>
-                </div>
-                <div class="slot-pill-mini occupied" title="Slot 3: In Use (Tesla/Tata Ev)">
-                  <i data-lucide="clock"></i>
-                  <span>Slot 3</span>
-                </div>
-                <div class="slot-pill-mini available" title="Slot 4: Available (CHAdeMO)">
-                  <span class="pulse-ring"></span>
-                  <i data-lucide="check"></i>
-                  <span>Slot 4</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-footer-3d">
-              <span class="latency-indicator"><i data-lucide="wifi"></i> Live Telemetry: 12ms</span>
-              <button class="btn btn-sm btn-outline" id="demo-modal-btn">Explore Details</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Animated Key Metric Counters -->
-      <div class="stats-row">
-        <div class="stat-card glass-panel 3d-card" data-tilt>
-          <div class="stat-icon-wrapper cyan">
-            <i data-lucide="map-pinned"></i>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value" id="stat-total-stations">1,194</div>
-            <div class="stat-label">Total Verified Stations</div>
-            <div class="stat-sub">Across 290 Indian Cities</div>
+      <!-- Pastel Selection Grid Card (Screenshot 1 Layout) -->
+      <div class="directory-white-card" id="brand-directory">
+        <div class="directory-header">
+          <h2 class="directory-title">
+            <i data-lucide="plug-zap"></i>
+            <span>Select a Charging Network or City</span>
+          </h2>
+          <p class="directory-subtitle">Explore verified charging stations from your preferred EV operator or city across India.</p>
+
+          <div class="directory-tabs">
+            <button class="dir-tab-btn active" id="tab-operators" data-dir="operators">EV Operators</button>
+            <button class="dir-tab-btn" id="tab-cities" data-dir="cities">Top Cities</button>
           </div>
         </div>
 
-        <div class="stat-card glass-panel 3d-card" data-tilt>
-          <div class="stat-icon-wrapper emerald">
-            <i data-lucide="check-circle-2"></i>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value text-emerald" id="stat-available-slots">2,499</div>
-            <div class="stat-label">Available Charging Slots</div>
-            <div class="stat-sub">Ready For Immediate Plug-In</div>
-          </div>
+        <div class="pastel-brand-grid" id="pastel-directory-grid">
+          <!-- Populated dynamically from real dataset by app.js -->
         </div>
+      </div>
 
-        <div class="stat-card glass-panel 3d-card" data-tilt>
-          <div class="stat-icon-wrapper amber">
-            <i data-lucide="zap"></i>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value" id="stat-total-slots">4,166</div>
-            <div class="stat-label">Total Charging Ports</div>
-            <div class="stat-sub">CCS-2, Type-2 & CHAdeMO</div>
-          </div>
-        </div>
+    </section>
 
-        <div class="stat-card glass-panel 3d-card" data-tilt>
-          <div class="stat-icon-wrapper purple">
-            <i data-lucide="gauge"></i>
-          </div>
-          <div class="stat-content">
-            <div class="stat-value" id="stat-utilization">34.3%</div>
-            <div class="stat-label">Network Utilization</div>
-            <div class="stat-sub">Live Dynamic Load</div>
-          </div>
+    <!-- Section 2: 3-Column Station Inspector & Slot Matrix (Screenshots 2 & 4 Layout) -->
+    <section id="availability" class="section-container">
+      <div class="section-header-bar">
+        <div>
+          <h2 class="section-title">
+            <i data-lucide="clipboard-list" class="text-royal"></i>
+            <span>Station Specifications &amp; Slot Matrix</span>
+          </h2>
+          <p class="section-subtitle">Select any verified station to inspect tariffs, power output, slot bays, coordinates, and quick facts.</p>
         </div>
+        <div class="station-picker-box">
+          <label for="monitor-station-select">Switch Station:</label>
+          <select id="monitor-station-select">
+            <option value="">Loading stations...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3-Column Inspector Shell -->
+      <div id="slot-monitor-content" class="inspector-three-col">
+        <!-- Populated dynamically by app.js -->
       </div>
     </section>
 
-    <!-- Search & Find Stations Section -->
+    <!-- Section 3: Search & Find Stations Directory -->
     <section id="stations" class="section-container">
-      <div class="section-header">
+      <div class="section-header-bar">
         <div>
           <h2 class="section-title">
-            <i data-lucide="compass" class="text-cyan"></i>
-            Find & Filter Charging Stations
+            <i data-lucide="compass" class="text-royal"></i>
+            <span>EV Station Directory</span>
           </h2>
-          <p class="section-subtitle">Search real Kaggle dataset stations with high-speed filters for power, connector type, and slot availability.</p>
+          <p class="section-subtitle">Search all 1,194 Kaggle dataset stations by city, state, charger class, or live slot availability.</p>
         </div>
+
         <div class="view-toggles">
-          <button class="view-toggle-btn active" id="btn-view-cards" title="Card View">
-            <i data-lucide="grid"></i>
+          <button class="view-toggle-btn active" id="btn-view-cards" title="Grid Cards View">
+            <i data-lucide="layout-grid"></i>
           </button>
-          <button class="view-toggle-btn" id="btn-view-table" title="Table View">
+          <button class="view-toggle-btn" id="btn-view-table" title="Compact Table View">
             <i data-lucide="list"></i>
           </button>
         </div>
       </div>
 
-      <!-- Filter Control Console -->
-      <div class="filter-console glass-panel">
+      <!-- Clean White Filter Console -->
+      <div class="filter-console white-card">
         <div class="filter-row-primary">
           <div class="search-input-box">
             <i data-lucide="search"></i>
-            <input type="text" id="filter-search" placeholder="Search by name, address, landmark, highway...">
-            <button class="clear-btn" id="clear-search" style="display:none;"><i data-lucide="x"></i></button>
+            <input type="text" id="filter-search" placeholder="Filter by station name, road, landmark, or brand...">
+            <button id="clear-search" class="clear-btn" title="Clear"><i data-lucide="x"></i></button>
           </div>
 
           <div class="filter-select-box">
@@ -363,7 +266,7 @@
           </div>
 
           <div class="filter-dropdown-right">
-            <label class="filter-label">Sort By:</label>
+            <label class="filter-label" for="filter-sort">Sort By:</label>
             <select id="filter-sort">
               <option value="default">Default Order</option>
               <option value="available_slots">Most Free Slots</option>
@@ -378,187 +281,133 @@
       <!-- Results Meta Bar -->
       <div class="results-meta-bar">
         <div class="results-count">
-          Showing <span id="displayed-count" class="text-cyan font-bold">18</span> of <span id="total-count" class="font-bold">1,194</span> verified stations
+          Showing <span id="displayed-count" class="text-royal font-bold">18</span> of <span id="total-count" class="font-bold">1,194</span> verified stations
         </div>
         <div class="active-filter-tags" id="active-filter-tags"></div>
       </div>
 
       <!-- Station Cards Grid -->
       <div class="station-cards-grid" id="station-cards-container">
-        <!-- Rendered dynamically by app.js -->
         <div class="loading-spinner">
           <div class="spinner"></div>
           <p>Loading EV stations from verified Kaggle dataset...</p>
         </div>
       </div>
 
-      <!-- Table View (Hidden by default) -->
-      <div class="station-table-container glass-panel" id="station-table-container" style="display:none;">
+      <!-- Station Table View (Hidden by default) -->
+      <div class="station-table-wrapper white-card" id="station-table-container" style="display: none;">
         <table class="station-table">
           <thead>
             <tr>
-              <th>Station Name</th>
-              <th>Location</th>
+              <th>Station &amp; Operator</th>
+              <th>City / State</th>
               <th>Charger Type</th>
-              <th>Power (kW)</th>
-              <th>Total Ports</th>
-              <th>Availability</th>
-              <th>Operating Hours</th>
+              <th>Power</th>
+              <th>Total Slots</th>
+              <th>Live Availability</th>
+              <th>Hours</th>
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody id="station-table-body">
-            <!-- Rendered by app.js -->
-          </tbody>
+          <tbody id="station-table-body"></tbody>
         </table>
       </div>
 
-      <!-- Pagination -->
+      <!-- Pagination Controls -->
       <div class="pagination-bar" id="pagination-bar">
-        <button class="btn btn-glass" id="prev-page-btn" disabled>
+        <button class="btn btn-white btn-sm" id="prev-page-btn" disabled>
           <i data-lucide="chevron-left"></i> Previous
         </button>
         <div class="page-numbers" id="page-numbers"></div>
-        <button class="btn btn-glass" id="next-page-btn">
+        <button class="btn btn-white btn-sm" id="next-page-btn">
           Next <i data-lucide="chevron-right"></i>
         </button>
       </div>
     </section>
 
-    <!-- Interactive Google Map Section -->
+    <!-- Section 4: Interactive Google Map View -->
     <section id="map-view" class="section-container">
-      <div class="section-header">
+      <div class="section-header-bar">
         <div>
           <h2 class="section-title">
-            <i data-lucide="map" class="text-emerald"></i>
-            Interactive Google Map &bull; EV Station Tracker
+            <i data-lucide="map" class="text-royal"></i>
+            <span>Google Maps EV Explorer</span>
           </h2>
-          <p class="section-subtitle">Real Google Maps streets, satellite imagery, and GPS coordinates from your Kaggle dataset. Toggle between Google Streets &amp; Satellite, click any marker, or search on the map.</p>
+          <p class="section-subtitle">Interactive Google Streets, Satellite &amp; Terrain view with live station markers and directions.</p>
         </div>
       </div>
 
       <div class="map-layout">
-        <div class="map-wrapper glass-panel">
+        <div class="map-wrapper white-card">
           <div id="leaflet-map"></div>
-          <div class="map-legend glass-panel">
-            <div class="legend-item"><span class="legend-dot green"></span> Available Slots</div>
-            <div class="legend-item"><span class="legend-dot orange"></span> Fully Occupied</div>
-            <div class="legend-item"><span class="legend-dot red"></span> Maintenance</div>
-          </div>
         </div>
 
-        <!-- Map Selected Station Quick-Dock -->
-        <div class="map-quick-panel glass-panel" id="map-station-preview">
+        <aside class="map-preview-panel white-card" id="map-station-preview">
           <div class="preview-placeholder">
-            <i data-lucide="mouse-pointer-click"></i>
-            <h4>Select Any Station On Map</h4>
-            <p>Click any map pin to view full live slots, power capacity, tariffs, and directions.</p>
+            <div class="preview-icon-circle">
+              <i data-lucide="map-pin"></i>
+            </div>
+            <h3>Select a Map Pin</h3>
+            <p>Click any charging pin on Google Maps to view live slot availability, tariff, and turn-by-turn directions.</p>
+            <div class="map-legend">
+              <div class="legend-item"><span class="legend-dot green"></span> Slots Available Now</div>
+              <div class="legend-item"><span class="legend-dot orange"></span> Busy / All Bays Occupied</div>
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
     </section>
 
-    <!-- Slot Availability Hub & Live Matrix -->
-    <section id="availability" class="section-container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">
-            <i data-lucide="activity" class="text-cyan"></i>
-            Real-Time Slot Availability Matrix
-          </h2>
-          <p class="section-subtitle">Clearly distinguishing verified dataset records from real-time live slot simulation.</p>
-        </div>
-      </div>
-
-      <div class="availability-explanation-banner glass-panel">
-        <div class="banner-badge">
-          <i data-lucide="info"></i>
-          <span>Architecture Notice</span>
-        </div>
-        <div class="banner-text">
-          <strong>Kaggle Dataset Ground Truth vs. Real-Time Tracking:</strong>
-          The station locations, operators, coordinates, and charging hardware capacity are directly derived from the Kaggle dataset.
-          Because static datasets do not contain live second-by-second vehicle plug-in events, VoltNav pairs the dataset with an 
-          active dynamic slot simulation engine. You can reserve slots below to see instantaneous state transitions!
-        </div>
-      </div>
-
-      <!-- Real-Time Slot Monitor Showcase -->
-      <div class="slot-monitor-container glass-panel" id="slot-monitor-panel">
-        <div class="monitor-header">
-          <div class="station-select-wrapper">
-            <label>Monitor Station:</label>
-            <select id="monitor-station-select">
-              <option value="">Select a charging station to monitor...</option>
-            </select>
-          </div>
-          <div class="live-pulse-badge">
-            <span class="pulsing-dot"></span>
-            <span>Live Telemetry Active</span>
-          </div>
-        </div>
-
-        <div class="slot-monitor-content" id="slot-monitor-content">
-          <div class="empty-monitor-state">
-            <i data-lucide="gauge" class="empty-icon"></i>
-            <h3>Choose a Charging Station Above</h3>
-            <p>Inspect individual charging guns, check real-time voltage and connector types, or simulate a reservation.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- About & Dataset Pipeline Section -->
+    <!-- Section 5: Data Pipeline & Kaggle Integration -->
     <section id="about" class="section-container">
-      <div class="section-header">
+      <div class="section-header-bar">
         <div>
           <h2 class="section-title">
-            <i data-lucide="cpu" class="text-purple"></i>
-            Dataset Architecture & Pipeline
+            <i data-lucide="database" class="text-royal"></i>
+            <span>Dataset Architecture &amp; Pipeline</span>
           </h2>
-          <p class="section-subtitle">How Kaggle dataset data transforms into an intelligent full-stack EV application.</p>
+          <p class="section-subtitle">How the verified Indian EV Kaggle dataset powers VoltNav's live interface.</p>
         </div>
       </div>
 
       <div class="architecture-grid">
-        <div class="pipeline-step-card glass-panel 3d-card" data-tilt>
+        <div class="pipeline-step-card white-card">
           <div class="step-num">01</div>
-          <div class="step-icon"><i data-lucide="file-spreadsheet"></i></div>
+          <div class="step-icon pastel-pink-bg"><i data-lucide="file-spreadsheet"></i></div>
           <h3>Kaggle Raw Dataset</h3>
-          <p>Indian EV charging station dataset imported into Google Colab containing raw station names, coordinates, and network categories.</p>
+          <p>Indian EV charging station dataset imported containing raw station names, coordinates, and network categories.</p>
           <div class="pipeline-tag">1,547 Raw Records</div>
         </div>
 
-        <div class="pipeline-step-card glass-panel 3d-card" data-tilt>
+        <div class="pipeline-step-card white-card">
           <div class="step-num">02</div>
-          <div class="step-icon"><i data-lucide="code-2"></i></div>
-          <h3>Colab Cleaning Pipeline</h3>
-          <p>Standardizes coordinates, fixes inverted GPS points, cleans city/state names, parses operator brands, and generates slot topologies.</p>
-          <div class="pipeline-tag">Pandas + Zero Duplicates</div>
+          <div class="step-icon pastel-yellow-bg"><i data-lucide="code-2"></i></div>
+          <h3>Cleaning Pipeline</h3>
+          <p>Standardizes coordinates, fixes inverted GPS points, cleans city/state names, and parses operator brands.</p>
+          <div class="pipeline-tag">1,194 Verified Stations</div>
         </div>
 
-        <div class="pipeline-step-card glass-panel 3d-card" data-tilt>
+        <div class="pipeline-step-card white-card">
           <div class="step-num">03</div>
-          <div class="step-icon"><i data-lucide="server"></i></div>
-          <h3>Backend REST API</h3>
-          <p>Lightweight high-performance Python engine serving search, Haversine proximity calculations, dynamic simulation, and JSON endpoints.</p>
-          <div class="pipeline-tag">Fast REST API &bull; Port 5000</div>
+          <div class="step-icon pastel-blue-bg"><i data-lucide="server"></i></div>
+          <h3>Backend &amp; Static Data</h3>
+          <p>Serves REST API locally on Port 5000 and seamlessly powers Netlify static hosting via bundled JSON telemetry.</p>
+          <div class="pipeline-tag">Dual Local + Cloud Mode</div>
         </div>
 
-        <div class="pipeline-step-card glass-panel 3d-card" data-tilt>
+        <div class="pipeline-step-card white-card">
           <div class="step-num">04</div>
-          <div class="step-icon"><i data-lucide="sparkles"></i></div>
-          <h3>Interactive Modern Frontend</h3>
-          <p>Leaflet.js interactive maps, card tilt physics, animated radial progress gauges, glassmorphic modals, and responsive mobile UI.</p>
-          <div class="pipeline-tag">HTML5 / Modern CSS / JS</div>
+          <div class="step-icon pastel-mint-bg"><i data-lucide="layout-template"></i></div>
+          <h3>Structured Clean UI</h3>
+          <p>Crisp white multi-column cards, pastel category badges, Google Maps explorer, and responsive mobile layout.</p>
+          <div class="pipeline-tag">Clean Static Design</div>
         </div>
       </div>
 
-      <!-- Dataset Column Mapping Table -->
-      <div class="column-mapping-wrapper glass-panel">
+      <div class="column-mapping-wrapper white-card">
         <h3 class="mapping-title">
           <i data-lucide="table"></i>
-          Dataset Column Inspection & Application Usage
+          <span>Dataset Column Inspection &amp; Application Usage</span>
         </h3>
         <div class="table-responsive">
           <table class="mapping-table">
@@ -566,7 +415,7 @@
               <tr>
                 <th>Dataset Column</th>
                 <th>Raw Kaggle Type</th>
-                <th>Data Cleaning & Transformation</th>
+                <th>Data Cleaning &amp; Transformation</th>
                 <th>Application Usage in VoltNav</th>
               </tr>
             </thead>
@@ -575,7 +424,7 @@
                 <td><code>name</code></td>
                 <td>String</td>
                 <td>Stripped quotes, extracted operator brands (Tata, Statiq, Ather, IOCL).</td>
-                <td>Primary station title, operator badge, brand search filter.</td>
+                <td>Primary station title, operator badge, brand grid filter.</td>
               </tr>
               <tr>
                 <td><code>state</code></td>
@@ -587,37 +436,31 @@
                 <td><code>city</code></td>
                 <td>String</td>
                 <td>Title-cased (e.g. <code>bengaluru</code> &rarr; <code>Bengaluru</code>, <code>gurgaon</code> &rarr; <code>Gurugram</code>).</td>
-                <td>City search filter, quick city chips, location card badge.</td>
+                <td>City search filter, quick city chips, pastel city directory.</td>
               </tr>
               <tr>
                 <td><code>address</code></td>
                 <td>String</td>
                 <td>Filled missing addresses with formatted city/state fallback.</td>
-                <td>Address display on station cards, modal details, Google Maps directions.</td>
+                <td>Address display on station cards, specs column, Google Maps directions.</td>
               </tr>
               <tr>
-                <td><code>lattitude</code></td>
+                <td><code>lattitude</code> &amp; <code>longitude</code></td>
                 <td>Float</td>
-                <td>Fixed dataset typo name, corrected inverted lat/lon coordinates.</td>
-                <td>Leaflet map pins, GPS "Near Me" Haversine distance ranking.</td>
-              </tr>
-              <tr>
-                <td><code>longitude</code></td>
-                <td>Float</td>
-                <td>Validated geographic boundary inside India (68&deg;E to 98&deg;E).</td>
-                <td>Interactive map placement, navigation routing.</td>
+                <td>Fixed dataset typo, validated Indian geographic bounds (68&deg;E to 98&deg;E).</td>
+                <td>Google Maps pins, GPS "Near Me" Haversine distance ranking.</td>
               </tr>
               <tr>
                 <td><code>type</code></td>
                 <td>Integer (6, 7, 12)</td>
                 <td>Mapped network codes into charger specs (DC Fast, Dual AC/DC, AC Type 2).</td>
-                <td>Power rating (kW), voltage, speed tier, connector types (CCS-2, CHAdeMO).</td>
+                <td>Power rating (kW), voltage, speed tier, connector chips.</td>
               </tr>
               <tr>
                 <td><code>slots</code> (Enriched)</td>
                 <td>Object Array</td>
-                <td>Derived 2-4 ports based on station class + live simulation states.</td>
-                <td>🟢 Available / 🟠 Occupied slot visualizer, interactive reservation modal.</td>
+                <td>Derived 2-4 ports based on station class + slot state telemetry.</td>
+                <td>Slot Inspector bays, available count, instant booking simulation.</td>
               </tr>
             </tbody>
           </table>
@@ -627,20 +470,19 @@
 
   </main>
 
-  <!-- Station Details Modal Window -->
+  <!-- Clean White Station Details Modal -->
   <div class="modal-backdrop" id="station-modal-backdrop">
-    <div class="modal-3d-window glass-panel" id="station-modal">
+    <div class="modal-3d-window" id="station-modal">
       <button class="modal-close-btn" id="modal-close-btn" aria-label="Close modal">
         <i data-lucide="x"></i>
       </button>
 
-      <!-- Photo Banner Header -->
       <div class="modal-photo-banner-wrapper">
-        <img id="m-photo-img" src="images/hero-3d-station.jpg" alt="EV Station" class="modal-photo-banner">
+        <img id="m-photo-img" src="images/companies/tata-power.jpg" alt="EV Station" class="modal-photo-banner">
         <div class="modal-photo-overlay">
           <div class="modal-badge-group">
-            <span class="badge badge-cyan" id="m-operator">Tata Power</span>
-            <span class="badge badge-emerald" id="m-status">Available</span>
+            <span class="badge badge-blue" id="m-operator">Tata Power</span>
+            <span class="badge badge-green" id="m-status">Available</span>
             <span class="badge badge-purple" id="m-speed">Superfast</span>
           </div>
           <span class="modal-photo-tag"><i data-lucide="camera"></i> Station Hub Preview</span>
@@ -655,15 +497,14 @@
       </div>
 
       <div class="modal-body">
-        <!-- Metric Highlights -->
         <div class="modal-spec-grid">
           <div class="modal-spec-card">
             <span class="spec-label">Charging Power</span>
-            <span class="spec-val text-cyan" id="m-power">60 kW</span>
+            <span class="spec-val text-royal" id="m-power">60 kW</span>
           </div>
-          <div class="modal-spec-card">
+          <div class="modal-spec-card highlight-tile">
             <span class="spec-label">Pricing Estimate</span>
-            <span class="spec-val text-emerald" id="m-pricing">₹18 - ₹22 / kWh</span>
+            <span class="spec-val text-green" id="m-pricing">₹18 - ₹22 / kWh</span>
           </div>
           <div class="modal-spec-card">
             <span class="spec-label">Operating Hours</span>
@@ -675,13 +516,11 @@
           </div>
         </div>
 
-        <!-- Connector Types -->
         <div class="modal-section">
           <h4 class="modal-section-title"><i data-lucide="plug"></i> Supported Connectors</h4>
           <div class="connector-badge-list" id="m-connectors"></div>
         </div>
 
-        <!-- Live Slot Topology Breakdown -->
         <div class="modal-section">
           <div class="modal-slots-title-row">
             <h4 class="modal-section-title"><i data-lucide="layers"></i> Charging Slot Availability</h4>
@@ -690,7 +529,6 @@
           <div class="slots-visual-grid" id="m-slots-grid"></div>
         </div>
 
-        <!-- Amenities -->
         <div class="modal-section">
           <h4 class="modal-section-title"><i data-lucide="sparkles"></i> Station Amenities</h4>
           <div class="amenities-tag-list" id="m-amenities"></div>
@@ -698,11 +536,11 @@
       </div>
 
       <div class="modal-footer">
-        <a href="#" target="_blank" class="btn btn-outline" id="m-directions-btn">
+        <a href="#" target="_blank" class="btn btn-royal" id="m-directions-btn">
           <i data-lucide="navigation"></i>
           <span>Get Directions</span>
         </a>
-        <button class="btn btn-primary" id="m-book-slot-btn">
+        <button class="btn btn-green" id="m-book-slot-btn">
           <i data-lucide="zap"></i>
           <span>Reserve Available Slot</span>
         </button>
@@ -713,24 +551,23 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
-  <!-- Footer -->
-  <footer class="footer glass-panel">
+  <!-- Clean Footer -->
+  <footer class="footer">
     <div class="footer-content">
       <div class="footer-left">
-        <div class="logo-text">⚡ <strong>VoltNav</strong> &bull; EV Charging Station Tracker</div>
-        <p>Built with verified Kaggle dataset telemetry &bull; Full-stack Python & Interactive Frontend</p>
+        <div class="footer-brand">⚡ <strong>VoltNav India</strong> &bull; Indian EV Charging Information Platform</div>
+        <p>Built with verified Kaggle dataset telemetry &bull; 1,194 Stations across 290 Cities</p>
       </div>
       <div class="footer-right">
         <div class="status-indicator">
           <span class="pulsing-dot"></span>
-          <span>1,194 Stations Live &bull; Real-Time Simulation Active</span>
+          <span>Dataset Synced &bull; Live Telemetry Ready</span>
         </div>
       </div>
     </div>
   </footer>
 
   <!-- Scripts -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="js/3d-effects.js"></script>
   <script src="js/stations-data.js"></script>

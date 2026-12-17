@@ -101,6 +101,8 @@ function initNavigation() {
   };
 }
 
+let cachedStatsData = null;
+
 // 3. Load Overview Dashboard Statistics
 async function loadStats() {
   try {
@@ -111,6 +113,7 @@ async function loadStats() {
       const res = await fetch('/api/stats');
       data = await res.json();
     }
+    cachedStatsData = data;
 
     animateCounter('stat-total-stations', data.total_stations, 1200);
     animateCounter('stat-available-slots', data.available_slots, 1200);
@@ -119,9 +122,192 @@ async function loadStats() {
     const utilEl = document.getElementById('stat-utilization');
     if (utilEl) utilEl.textContent = `${data.utilization_rate}%`;
 
+    initPastelDirectory(data);
+
   } catch (err) {
     console.error("Failed to load statistics:", err);
   }
+}
+
+// Crisp vector company emblems/symbols for each Indian EV operator
+function getOperatorLogoSvg(operatorName) {
+  const op = (operatorName || '').toLowerCase();
+
+  if (op.includes('tata')) {
+    // Tata Power EZ Charge emblem
+    return `<svg viewBox="0 0 64 64" aria-label="Tata Power">
+      <ellipse cx="32" cy="25" rx="22" ry="13" fill="none" stroke="#1d4ed8" stroke-width="4"/>
+      <path d="M18 22 C24 17, 40 17, 46 22 M32 20 L32 37" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <text x="32" y="51" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#1d4ed8">TATA</text>
+      <rect x="16" y="54" width="32" height="3" rx="1.5" fill="#10b981"/>
+    </svg>`;
+  }
+
+  if (op.includes('iocl')) {
+    // IndianOil circular orange & navy emblem
+    return `<svg viewBox="0 0 64 64" aria-label="IOCL Green">
+      <circle cx="32" cy="30" r="21" fill="none" stroke="#ea580c" stroke-width="5"/>
+      <rect x="8" y="24" width="48" height="12" rx="2" fill="#1e3a8a"/>
+      <text x="32" y="33" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#ffffff">IOCL</text>
+      <circle cx="48" cy="48" r="5" fill="#16a34a"/>
+    </svg>`;
+  }
+
+  if (op.includes('ather')) {
+    // Ather Grid clean black & green geometric A-symbol
+    return `<svg viewBox="0 0 64 64" aria-label="Ather Grid">
+      <rect x="6" y="6" width="52" height="52" rx="10" fill="#0f172a"/>
+      <path d="M32 15 L46 46 L39 46 L32 30 L25 46 L18 46 Z" fill="#ffffff"/>
+      <rect x="24" y="38" width="16" height="4" rx="2" fill="#22c55e"/>
+    </svg>`;
+  }
+
+  if (op.includes('hpcl') || op === 'hp') {
+    // Hindustan Petroleum HP emblem
+    return `<svg viewBox="0 0 64 64" aria-label="HPCL Energy">
+      <circle cx="32" cy="30" r="21" fill="#1e3a8a"/>
+      <circle cx="32" cy="30" r="17" fill="none" stroke="#ffffff" stroke-width="2"/>
+      <rect x="14" y="20" width="36" height="19" rx="4" fill="#dc2626"/>
+      <text x="32" y="34" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="900" fill="#ffffff">HP</text>
+      <rect x="18" y="54" width="28" height="3" rx="1.5" fill="#16a34a"/>
+    </svg>`;
+  }
+
+  if (op.includes('mindra')) {
+    // Mindra EV M + electric leaf bolt
+    return `<svg viewBox="0 0 64 64" aria-label="Mindra EV">
+      <path d="M12 44 L12 18 L24 33 L32 22 L40 33 L52 18 L52 44" fill="none" stroke="#0284c7" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M33 10 L27 21 L33 21 L29 30 L38 18 L32 18 Z" fill="#16a34a"/>
+      <text x="32" y="56" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#0f172a">MINDRA</text>
+    </svg>`;
+  }
+
+  if (op.includes('mescom')) {
+    // MESCOM stylized blue M-pylon emblem
+    return `<svg viewBox="0 0 64 64" aria-label="MESCOM EV">
+      <path d="M12 42 L22 14 L32 32 L42 14 L52 42" fill="none" stroke="#0284c7" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 46 Q32 38 54 46" fill="none" stroke="#0369a1" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="32" y="57" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#0369a1">MESCOM</text>
+    </svg>`;
+  }
+
+  if (op.includes('statiq')) {
+    // Statiq navy & crimson lightning bolt emblem
+    return `<svg viewBox="0 0 64 64" aria-label="Statiq">
+      <rect x="6" y="6" width="52" height="52" rx="10" fill="#1e293b"/>
+      <path d="M36 12 L20 34 L31 34 L27 50 L45 27 L34 27 Z" fill="#ef4444"/>
+      <text x="32" y="54" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#ffffff">statiq</text>
+    </svg>`;
+  }
+
+  if (op.includes('veev')) {
+    // VEEV green electric V wing emblem
+    return `<svg viewBox="0 0 64 64" aria-label="VEEV Network">
+      <path d="M14 16 L32 46 L50 16" fill="none" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M33 13 L28 24 L34 24 L30 33 L38 22 L33 22 Z" fill="#0284c7"/>
+      <text x="32" y="57" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#059669">VEEV</text>
+    </svg>`;
+  }
+
+  // Public EV Network / General EV Plug Symbol
+  return `<svg viewBox="0 0 64 64" aria-label="Public EV Network">
+    <circle cx="32" cy="32" r="24" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/>
+    <path d="M25 18 L25 26 M39 18 L39 26 M20 26 L44 26 L44 33 C44 40 38 45 32 45 C26 45 20 40 20 33 Z" fill="#2563eb"/>
+    <path d="M34 28 L28 35 L33 35 L30 42 L37 34 L32 34 Z" fill="#facc15"/>
+    <path d="M32 45 L32 53" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// 3b. Pastel Network & City Selection Directory (Screenshot 1 Grid)
+function initPastelDirectory(statsData) {
+  const grid = document.getElementById('pastel-directory-grid');
+  const tabOps = document.getElementById('tab-operators');
+  const tabCities = document.getElementById('tab-cities');
+  if (!grid || !statsData) return;
+
+  const pastelClasses = [
+    'pastel-pink', 'pastel-cream', 'pastel-gold',
+    'pastel-lavender', 'pastel-sky', 'pastel-peach',
+    'pastel-purple', 'pastel-blue', 'pastel-mint'
+  ];
+
+  function renderGrid(mode) {
+    let items = [];
+    if (mode === 'operators' && statsData.operators) {
+      items = Object.entries(statsData.operators)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 9)
+        .map(([name, count]) => ({
+          name,
+          count,
+          short: name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase(),
+          svg: getOperatorLogoSvg(name),
+          mode: 'operator'
+        }));
+    } else if (statsData.top_cities) {
+      items = statsData.top_cities
+        .slice(0, 9)
+        .map(c => ({
+          name: c.city,
+          count: c.count,
+          short: c.city.slice(0, 2).toUpperCase(),
+          svg: null,
+          mode: 'city'
+        }));
+    }
+
+    grid.innerHTML = items.map((item, idx) => `
+      <div class="pastel-brand-card ${pastelClasses[idx % pastelClasses.length]}" data-mode="${item.mode}" data-value="${item.name}">
+        <div class="pastel-brand-icon">${item.svg ? item.svg : item.short}</div>
+        <div class="pastel-brand-name">${item.name}</div>
+        <div class="pastel-brand-count">(${item.count} Stations)</div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.pastel-brand-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const cardMode = card.getAttribute('data-mode');
+        const val = card.getAttribute('data-value');
+
+        if (cardMode === 'operator') {
+          AppState.filters.q = val === 'Public EV Network' ? '' : val;
+          AppState.filters.city = 'all';
+          const searchEl = document.getElementById('filter-search');
+          const citySelect = document.getElementById('filter-city');
+          if (searchEl) searchEl.value = AppState.filters.q;
+          if (citySelect) citySelect.value = 'all';
+        } else {
+          AppState.filters.q = '';
+          AppState.filters.city = val.toLowerCase();
+          const searchEl = document.getElementById('filter-search');
+          const citySelect = document.getElementById('filter-city');
+          if (searchEl) searchEl.value = '';
+          if (citySelect) citySelect.value = AppState.filters.city;
+          if (typeof loadMapMarkers === 'function') {
+            loadMapMarkers(AppState.filters.city, AppState.filters.charger_type);
+          }
+        }
+
+        AppState.page = 1;
+        loadStations();
+        document.getElementById('stations')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  tabOps?.addEventListener('click', () => {
+    tabOps.classList.add('active');
+    tabCities?.classList.remove('active');
+    renderGrid('operators');
+  });
+
+  tabCities?.addEventListener('click', () => {
+    tabCities.classList.add('active');
+    tabOps?.classList.remove('active');
+    renderGrid('cities');
+  });
+
+  renderGrid('operators');
 }
 
 // 4. Load Cities and States Dropdowns
@@ -405,11 +591,6 @@ async function loadStations() {
     renderStationTable(data.stations);
     renderPagination();
 
-    // Reinitialize tilt effects on freshly rendered cards
-    if (typeof refresh3DTiltCards === 'function') {
-      setTimeout(refresh3DTiltCards, 50);
-    }
-
     // Recreate Lucide Icons
     if (window.lucide) lucide.createIcons();
 
@@ -426,23 +607,64 @@ async function loadStations() {
   }
 }
 
-// Helper to select the most appropriate picture for a station
+// Helper to select real company EV charger image by operator and station seed
+function getOperatorImage(operatorName, seed = 0) {
+  const op = (operatorName || '').toLowerCase();
+  const s = Math.abs(seed);
+
+  if (op.includes('tata')) {
+    const imgs = ['images/companies/tata-power.jpg', 'images/companies/tata-power-fast.jpg', 'images/companies/tata-power-car.jpg'];
+    return imgs[s % imgs.length];
+  }
+  if (op.includes('statiq')) {
+    const imgs = ['images/companies/statiq-canopy.jpg', 'images/companies/statiq-kiosk.jpg', 'images/companies/statiq-highway.jpg'];
+    return imgs[s % imgs.length];
+  }
+  if (op.includes('ather')) {
+    const imgs = ['images/companies/ather-grid.jpg', 'images/companies/ather-grid-hub.jpg'];
+    return imgs[s % imgs.length];
+  }
+  if (op.includes('hpcl') || op === 'hp') {
+    const imgs = ['images/companies/hpcl-energy.jpg', 'images/companies/hpcl-kiosk.jpg'];
+    return imgs[s % imgs.length];
+  }
+  if (op.includes('iocl')) {
+    return 'images/companies/iocl-green.jpg';
+  }
+  if (op.includes('mindra')) {
+    const imgs = ['images/companies/mindra-ev.jpg', 'images/companies/mindra-ev-hub.jpg'];
+    return imgs[s % imgs.length];
+  }
+  if (op.includes('mescom')) {
+    const imgs = ['images/companies/mescom-ev.jpg', 'images/companies/mescom-ev-bay.jpg'];
+    return imgs[s % imgs.length];
+  }
+
+  const publicImgs = [
+    'images/companies/public-jiobp.jpg',
+    'images/companies/statiq-highway.jpg',
+    'images/companies/statiq-canopy.jpg',
+    'images/companies/tata-power-fast.jpg'
+  ];
+  return publicImgs[s % publicImgs.length];
+}
+
+// Helper to select the most appropriate company picture for a station
 function getStationImage(stn) {
   const name = (stn.name || '').toLowerCase();
   const op = (stn.operator || '').toLowerCase();
-  const power = stn.power_kw || 30;
+  const idMatch = String(stn.id || '').match(/\d+/);
+  const seed = idMatch ? parseInt(idMatch[0], 10) : 0;
 
-  if (op.includes('ather') || name.includes('scooter') || name.includes('cycle') || power <= 10) {
-    return 'images/hero-3d-scooter.jpg';
-  } else if (name.includes('mall') || name.includes('complex') || name.includes('square') || name.includes('market') || name.includes('hotel')) {
-    return 'images/hero-3d-mall.jpg';
-  } else if (power >= 50 || name.includes('dc') || op.includes('statiq') || op.includes('tata') || op.includes('iocl')) {
-    return 'images/hero-3d-station.jpg';
-  } else if (stn.charger_type && stn.charger_type.includes('Dual')) {
-    return 'images/hero-3d-kiosk.jpg';
-  } else {
-    return 'images/hero-3d-plaza.jpg';
-  }
+  if (op.includes('tata') || name.includes('tata')) return getOperatorImage('tata', seed);
+  if (op.includes('statiq') || name.includes('statiq')) return getOperatorImage('statiq', seed);
+  if (op.includes('ather') || name.includes('ather')) return getOperatorImage('ather', seed);
+  if (op.includes('hpcl') || name.startsWith('hp ') || name.includes('hpcl')) return getOperatorImage('hpcl', seed);
+  if (op.includes('iocl') || name.includes('iocl') || name.includes('indian oil')) return getOperatorImage('iocl', seed);
+  if (op.includes('mindra') || name.includes('mindra')) return getOperatorImage('mindra', seed);
+  if (op.includes('mescom') || name.includes('mescom')) return getOperatorImage('mescom', seed);
+
+  return getOperatorImage(stn.operator || 'public', seed);
 }
 
 // 9. Render Station Cards with Picture Banners
@@ -485,7 +707,7 @@ function renderStationCards(stations) {
     }
 
     html += `
-      <div class="station-card" data-tilt>
+      <div class="station-card">
         <div class="station-card-inner">
           <!-- Photo Banner with Overlay -->
           <div class="card-media-wrapper">
@@ -715,10 +937,10 @@ async function openStationModal(stationId) {
     const slotsGrid = document.getElementById('m-slots-grid');
     if (slotsGrid) {
       slotsGrid.innerHTML = (stn.slots || []).map(sl => `
-        <div class="slot-visual-box ${sl.status}">
-          <div class="slot-box-num">Slot #${sl.slot_number}</div>
-          <div class="slot-box-status">${sl.status === 'Available' ? '🟢 Available' : (sl.status === 'Occupied' ? '🟠 Occupied' : '🔴 Maint')}</div>
-          <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px;">${sl.connector}</div>
+        <div class="modal-slot-box ${sl.color}">
+          <div style="font-weight:700; font-size:0.86rem;">Slot #${sl.slot_number}</div>
+          <div style="font-size:0.8rem; margin-top:2px;">${sl.status === 'Available' ? '🟢 Available' : (sl.status === 'Occupied' ? '🟠 Occupied' : '🔴 Maint')}</div>
+          <div style="font-size: 0.72rem; color: #6b7280; margin-top: 4px;">${sl.connector}</div>
         </div>
       `).join('');
     }
@@ -770,12 +992,24 @@ async function reserveSlot(stationId, slotId = null) {
       }
     }
 
-    showToast(`⚡ ${data.message}! Charging gun activated.`, 'success');
+    showToast(`⚡ ${data.message}`, 'success');
 
-    // Refresh modal if open
-    openStationModal(stationId);
+    // Refresh modal only if currently open
+    const backdrop = document.getElementById('station-modal-backdrop');
+    if (backdrop && backdrop.classList.contains('open')) {
+      openStationModal(stationId);
+    }
 
-    // Refresh active cards
+    // Refresh 3-column Station Inspector if showing this station
+    const monitorSelect = document.getElementById('monitor-station-select');
+    if (monitorSelect && monitorSelect.value === stationId) {
+      const updatedStn = window.VoltNavData
+        ? await VoltNavData.getStationById(stationId)
+        : await (await fetch(`/api/stations/${stationId}`)).json();
+      if (updatedStn) renderSlotMonitorContent(updatedStn);
+    }
+
+    // Refresh active cards & dashboard counters
     loadStations();
     loadStats();
 
@@ -785,7 +1019,7 @@ async function reserveSlot(stationId, slotId = null) {
   }
 }
 
-// 14. Availability Section: Interactive Station Monitor
+// 14. Availability Section: 3-Column Station Inspector (WheelScout India Layout)
 async function populateMonitorSelect(cities) {
   const select = document.getElementById('monitor-station-select');
   if (!select) return;
@@ -799,9 +1033,9 @@ async function populateMonitorSelect(cities) {
       data = await r.json();
     }
 
-    select.innerHTML = '<option value="">Select an EV station to monitor...</option>';
+    select.innerHTML = '<option value="">Select an EV station to inspect...</option>';
     (data.stations || []).forEach(stn => {
-      select.innerHTML += `<option value="${stn.id}">${stn.name} (${stn.city}) - ${stn.available_slots} Slots Free</option>`;
+      select.innerHTML += `<option value="${stn.id}">${stn.name} (${stn.city}) - ${stn.available_slots} Free</option>`;
     });
 
     // Default to first station
@@ -839,49 +1073,268 @@ function renderSlotMonitorContent(stn) {
   const container = document.getElementById('slot-monitor-content');
   if (!container) return;
 
-  let slotsHtml = '';
-  (stn.slots || []).forEach(sl => {
+  const imgSrc = getStationImage(stn);
+  const powerKw = stn.power_kw || 30;
+  const estChargeCost = powerKw >= 50 ? '₹540 - ₹660' : '₹360 - ₹450';
+  const connectors = stn.connectors && stn.connectors.length ? stn.connectors : ['CCS-2', 'Type 2 AC'];
+  const amenities = stn.amenities && stn.amenities.length ? stn.amenities : ['24/7 Access', 'Surveillance', 'Covered Bay', 'Digital Pay'];
+
+  const slotsHtml = (stn.slots || []).map(sl => {
     const isAvail = sl.status === 'Available';
-    slotsHtml += `
-      <div class="monitor-slot-card ${sl.color}">
-        <div class="slot-number-title">Port #${sl.slot_number}</div>
-        <div class="slot-connector-type">${sl.connector}</div>
-        <div class="slot-state-badge ${isAvail ? 'available' : 'occupied'}">
-          <span class="dot"></span> ${sl.status}
+    return `
+      <div class="variant-slot-box ${isAvail ? 'is-free' : ''}">
+        <div class="variant-slot-top">
+          <span class="variant-slot-name">Slot #${sl.slot_number} ${isAvail ? '✓' : ''}</span>
+          <span class="badge ${isAvail ? 'badge-green' : 'badge-amber'}">${sl.status}</span>
         </div>
-        <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 14px;">
-          Max Output: <strong class="text-cyan">${sl.power_kw} kW</strong>
-        </div>
+        <div class="variant-slot-rate">${sl.power_kw} kW Output</div>
+        <div class="variant-slot-meta">${sl.connector}</div>
         ${isAvail ? `
-          <button class="btn btn-primary btn-sm" onclick="reserveSlot('${stn.id}', '${sl.slot_id}')" style="width: 100%;">
-            <i data-lucide="zap"></i> Plug-In Simulation
+          <button class="btn btn-royal btn-sm" onclick="reserveSlot('${stn.id}', '${sl.slot_id}')" style="width: 100%;">
+            <i data-lucide="zap"></i> Reserve Slot #${sl.slot_number}
           </button>
         ` : `
-          <button class="btn btn-glass btn-sm" disabled style="width: 100%; opacity: 0.6; cursor: not-allowed;">
-            Currently In Use
+          <button class="btn btn-white btn-sm" disabled style="width: 100%;">
+            In Use / Occupied
           </button>
         `}
       </div>
     `;
-  });
+  }).join('');
+
+  const prosList = [
+    `${powerKw} kW ${stn.speed_tier || 'Fast'} output`,
+    `${stn.available_slots} free bay(s) ready`,
+    `${stn.operating_hours || '24/7'} operational`,
+    `Verified ${stn.operator || 'Public'} hub`
+  ];
+
+  const consList = [
+    powerKw < 30 ? 'Slower AC top-up rate' : 'High demand during peak hrs',
+    stn.occupied_slots > 0 ? `${stn.occupied_slots} port(s) currently occupied` : 'Advance slot booking advised',
+    'Bring network RFID or app'
+  ];
 
   container.innerHTML = `
-    <div style="margin-bottom: 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
-        <div>
-          <span class="operator-tag">${stn.operator} &bull; ${stn.speed_tier} Hub</span>
-          <h2 style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">${stn.name}</h2>
-          <p style="color: #94a3b8; font-size: 0.9rem;">📍 ${stn.address}</p>
+    <!-- Left Column: Selected Station, Charging Slots, Map Link -->
+    <div class="inspector-left-col">
+      <div class="inspector-card">
+        <div class="inspector-card-title">
+          <i data-lucide="zap"></i>
+          <span>Selected Station</span>
         </div>
-        <div style="display: flex; gap: 10px;">
-          <span class="badge badge-cyan">${stn.power_kw} kW Rating</span>
-          <span class="badge badge-emerald">${stn.available_slots} / ${stn.total_slots} Slots Available</span>
+        <div class="selected-station-box">
+          <div class="selected-station-name">${stn.name}</div>
+          <div class="selected-station-type">${stn.charger_type || 'EV Charger'}</div>
+          <div class="selected-station-price">${stn.available_slots} of ${stn.total_slots} Slots Free</div>
+        </div>
+      </div>
+
+      <div class="inspector-card">
+        <div class="inspector-card-title">
+          <i data-lucide="sliders"></i>
+          <span>Charging Bays (${stn.total_slots})</span>
+        </div>
+        <div class="variant-slot-list">
+          ${slotsHtml}
+        </div>
+      </div>
+
+      <div class="inspector-card" style="text-align:center;">
+        <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:12px;">Locate &amp; Navigate</h4>
+        <button class="btn btn-royal" onclick="flyToStation(${stn.latitude}, ${stn.longitude}, '${stn.id}')" style="width:100%;">
+          <i data-lucide="map"></i> View on Google Map
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Column: Specifications Breakdown (Screenshot 2 & 4 Center Card) -->
+    <div class="inspector-card">
+      <div class="inspector-card-title">
+        <i data-lucide="clipboard-check"></i>
+        <span>${stn.name} Specifications</span>
+      </div>
+
+      <!-- Tariff Breakdown -->
+      <div class="spec-section-row">
+        <div class="spec-badge-square badge-sq-green">₹</div>
+        <div class="spec-section-body">
+          <div class="spec-section-heading">Tariff &amp; Pricing Breakdown</div>
+          <div class="spec-subtiles-grid">
+            <div class="spec-subtile">
+              <div class="spec-subtile-val">${stn.pricing || '₹18 / kWh'}</div>
+              <div class="spec-subtile-lbl">Energy Tariff</div>
+            </div>
+            <div class="spec-subtile">
+              <div class="spec-subtile-val">Free</div>
+              <div class="spec-subtile-lbl">Bay Parking</div>
+            </div>
+            <div class="spec-subtile highlight-blue">
+              <div class="spec-subtile-val">${estChargeCost}</div>
+              <div class="spec-subtile-lbl">Est. 30 kWh Top-Up</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slot Capacity -->
+      <div class="spec-section-row">
+        <div class="spec-badge-square badge-sq-mint"><i data-lucide="battery-charging"></i></div>
+        <div class="spec-section-body">
+          <div class="spec-section-heading">Live Slot Capacity</div>
+          <div class="spec-subtiles-grid">
+            <div class="spec-subtile">
+              <div class="spec-subtile-val">${stn.total_slots} Ports</div>
+              <div class="spec-subtile-lbl">Total Bays</div>
+            </div>
+            <div class="spec-subtile">
+              <div class="spec-subtile-val">${stn.occupied_slots} In Use</div>
+              <div class="spec-subtile-lbl">Occupied Now</div>
+            </div>
+            <div class="spec-subtile highlight-blue">
+              <div class="spec-subtile-val">${stn.available_slots} Free</div>
+              <div class="spec-subtile-lbl">Available Slots</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charger Hardware -->
+      <div class="spec-section-row">
+        <div class="spec-badge-square badge-sq-red"><i data-lucide="settings"></i></div>
+        <div class="spec-section-body">
+          <div class="spec-section-heading">Charger Hardware</div>
+          <div class="spec-kv-grid">
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Operator Network:</span>
+              <span class="spec-kv-value">${stn.operator || 'Public EV Network'}</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Charger Type:</span>
+              <span class="spec-kv-value">${stn.charger_type || 'DC Fast'}</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Power Rating:</span>
+              <span class="spec-kv-value">${powerKw} kW</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Voltage Range:</span>
+              <span class="spec-kv-value">${stn.voltage || '400V - 800V DC'}</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Speed Tier:</span>
+              <span class="spec-kv-value">${stn.speed_tier || 'Fast'}</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Station Status:</span>
+              <span class="spec-kv-value">${stn.status}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location & Coordinates -->
+      <div class="spec-section-row">
+        <div class="spec-badge-square badge-sq-purple"><i data-lucide="map-pin"></i></div>
+        <div class="spec-section-body">
+          <div class="spec-section-heading">Location &amp; GPS Telemetry</div>
+          <div class="spec-kv-grid">
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">City:</span>
+              <span class="spec-kv-value">${stn.city}</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">State / UT:</span>
+              <span class="spec-kv-value">${stn.state}</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Latitude:</span>
+              <span class="spec-kv-value">${stn.latitude}</span>
+            </div>
+            <div class="spec-kv-item">
+              <span class="spec-kv-label">Longitude:</span>
+              <span class="spec-kv-value">${stn.longitude}</span>
+            </div>
+            <div class="spec-kv-item" style="grid-column: 1 / -1;">
+              <span class="spec-kv-label">Verified Address:</span>
+              <span class="spec-kv-value">${stn.address || `${stn.city}, ${stn.state}`}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Access & Safety -->
+      <div class="spec-section-row">
+        <div class="spec-badge-square badge-sq-orange"><i data-lucide="shield-check"></i></div>
+        <div class="spec-section-body">
+          <div class="spec-section-heading">Amenities &amp; Safety</div>
+          <div class="safety-stars">⭐⭐⭐⭐⭐ <span>5/5 Verified Kaggle Record</span></div>
+          <ul class="safety-list">
+            ${amenities.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Supported Connectors -->
+      <div class="spec-section-row">
+        <div class="spec-badge-square badge-sq-blue"><i data-lucide="plug"></i></div>
+        <div class="spec-section-body">
+          <div class="spec-section-heading">Supported Connectors</div>
+          <div class="connector-pill-row">
+            ${connectors.map(c => `<span class="connector-pill-chip">${c}</span>`).join('')}
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="monitor-slots-grid">
-      ${slotsHtml}
+    <!-- Right Column: About Station, Pros/Cons, Quick Facts -->
+    <div class="inspector-right-col">
+      <div class="inspector-card">
+        <div class="inspector-card-title">
+          <i data-lucide="info"></i>
+          <span>About ${stn.name}</span>
+        </div>
+
+        <img src="${imgSrc}" alt="${stn.name}" class="about-station-photo">
+        <p class="about-station-desc">
+          Located in ${stn.city}, ${stn.state}, this ${stn.operator || 'public'} EV station delivers ${powerKw} kW ${stn.charger_type || ''} charging with ${stn.total_slots} total bays.
+        </p>
+
+        <div class="pros-cons-grid">
+          <div class="pros-col">
+            <h5><i data-lucide="thumbs-up" style="width:14px;height:14px;"></i> Highlights</h5>
+            <ul>
+              ${prosList.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="cons-col">
+            <h5><i data-lucide="thumbs-down" style="width:14px;height:14px;"></i> Notes</h5>
+            <ul>
+              ${consList.map(c => `<li>${c}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="quick-facts-box">
+          <h4>Quick Facts</h4>
+          <div class="quick-fact-row">
+            <span class="qf-label">Category:</span>
+            <span class="qf-value">${stn.charger_type || 'EV Charging Hub'}</span>
+          </div>
+          <div class="quick-fact-row">
+            <span class="qf-label">Operator:</span>
+            <span class="qf-value">${stn.operator || 'Public EV Network'}</span>
+          </div>
+          <div class="quick-fact-row">
+            <span class="qf-label">Operating Hours:</span>
+            <span class="qf-value">${stn.operating_hours || '24/7 Always Open'}</span>
+          </div>
+          <div class="quick-fact-row">
+            <span class="qf-label">Station ID:</span>
+            <span class="qf-value">${stn.id}</span>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 

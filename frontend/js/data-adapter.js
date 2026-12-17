@@ -46,6 +46,7 @@ const VoltNavData = (() => {
       let occupiedSlots = 0;
       let maintSlots = 0;
       const cityCounts = {};
+      const operatorCounts = {};
 
       data.forEach(s => {
         const slots = s.slots || [];
@@ -57,6 +58,8 @@ const VoltNavData = (() => {
         });
         const c = s.city || 'Unknown';
         cityCounts[c] = (cityCounts[c] || 0) + 1;
+        const op = s.operator || 'Public EV Network';
+        operatorCounts[op] = (operatorCounts[op] || 0) + 1;
       });
 
       const topCities = Object.entries(cityCounts)
@@ -76,7 +79,8 @@ const VoltNavData = (() => {
         utilization_rate: parseFloat(utilRate),
         cities_count: Object.keys(cityCounts).length || 290,
         states_count: 38,
-        top_cities: topCities
+        top_cities: topCities,
+        operators: operatorCounts
       };
     },
 
